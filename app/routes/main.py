@@ -203,3 +203,9 @@ def robots_txt():
         f"Sitemap: {sitemap_url}\n"
     )
     return Response(body, mimetype="text/plain")
+
+
+@main_bp.route("/healthz")
+def healthz():
+    """Render health-check endpoint."""
+    return {"status": "ok"}, 200
