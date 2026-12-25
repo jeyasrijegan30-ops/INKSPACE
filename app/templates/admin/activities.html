@@ -1,0 +1,55 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Recent User Activities — INKSPACE Admin{% endblock %}
+
+{% block admin_content %}
+<div class="notifications-header" style="margin-bottom: 1.25rem;">
+    <div>
+        <h1 class="admin-heading" style="margin-bottom: 0.25rem;">Recent User Activities</h1>
+        <p class="muted">{{ unread_count }} unread activity {{ 'notification' if unread_count == 1 else 'notifications' }}</p>
+    </div>
+    {% if unread_count > 0 %}
+        <form action="{{ url_for('admin.mark_all_activities_read') }}" method="POST">
+            <button type="submit" class="btn btn-outline">Mark All Read</button>
+        </form>
+    {% endif %}
+</div>
+
+<form action="{{ url_for('admin.activities') }}" method="GET" class="search-bar" style="margin-bottom: 1.5rem;">
+    <select name="type" class="search-select">
+        <option value="">All Activity Types</option>
+        {% for t in ['like', 'unlike', 'comment', 'reply', 'follow', 'unfollow', 'publish', 'submit'] %}
+            <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t|capitalize }}</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ selected_date }}" class="search-select">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if selected_type or selected_date %}
+        <a href="{{ url_for('admin.activities') }}" class="btn btn-outline">Clear</a>
+    {% endif %}
+</form>
+
+{% if activities %}
+    <div class="notifications-list">
+        {% for act in activities %}
+            <div class="notification-item {% if not act.is_read %}unread{% endif %}">
+                <div class="notification-main">
+                    <a href="{{ url_for('admin.open_activity', activity_id=act.id) }}" class="notification-link">
+                        {{ act.message }}
+                    </a>
+                    <div class="notification-meta">
+                        <span class="category-badge" style="margin-bottom: 0;">{{ act.activity_type }}</span>
+                        <span>&middot; @{{ act.actor.username }}</span>
+                        <span>&middot; {{ act.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('admin.open_activity', activity_id=act.id) }}" class="btn btn-outline">Open</a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No user activities recorded yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Admin Overview — INKSPACE{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Platform Overview</h1>
+
+<div class="admin-panel" style="margin-bottom: 1.5rem;">
+    <h2>Send Platform Announcement</h2>
+    <form action="{{ url_for('admin.send_announcement') }}" method="POST" class="search-bar">
+        <input type="text" name="message" required maxlength="300" placeholder="Write an important announcement for all users..." class="search-input">
+        <button type="submit" class="btn btn-primary">Send Announcement</button>
+    </form>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card"><span class="stat-value">{{ total_users }}</span><span class="stat-label">Registered Users</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_published }}</span><span class="stat-label">Published Blogs</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_pending }}</span><span class="stat-label">Pending Review</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_rejected }}</span><span class="stat-label">Rejected</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_drafts }}</span><span class="stat-label">Drafts</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_comments }}</span><span class="stat-label">Comments</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_views }}</span><span class="stat-label">Total Views</span></div>
+    <div class="stat-card"><span class="stat-value">{{ total_likes }}</span><span class="stat-label">Total Likes</span></div>
+</div>
+
+{% if pending_posts %}
+<div class="admin-panel" style="margin-bottom: 1.5rem;">
+    <h2>Pending Submissions ({{ total_pending }})</h2>
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for p in pending_posts %}
+                    <tr>
+                        <td><a href="{{ url_for('posts.detail', post_id=p.id) }}">{{ p.title }}</a></td>
+                        <td>{{ p.author.display_name or p.author.username }}</td>
+                        <td>{{ p.category }}</td>
+                        <td class="admin-actions-cell">
+                            <form action="{{ url_for('admin.approve_post', post_id=p.id) }}" method="POST" class="inline-form">
+                                <button type="submit" class="btn btn-primary">Approve</button>
+                            </form>
+                            <form action="{{ url_for('admin.reject_post', post_id=p.id) }}" method="POST" class="inline-form">
+                                <input type="text" name="reason" placeholder="Reason (optional)" class="inline-input">
+                                <button type="submit" class="btn btn-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="admin-two-col">
+    <div class="admin-panel">
+        <h2>Recent Registrations</h2>
+        {% if recent_users %}
+            <ul class="admin-simple-list">
+                {% for u in recent_users %}
+                    <li>
+                        <a href="{{ url_for('auth.author_profile', username=u.username) }}"><strong>{{ u.display_name or u.username }}</strong></a>
+                        <span class="muted">@{{ u.username }} &middot; {{ u.created_at.strftime('%b %d, %Y') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">No users yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="admin-panel">
+        <h2>Recently Published</h2>
+        {% if recent_posts %}
+            <ul class="admin-simple-list">
+                {% for p in recent_posts %}
+                    <li>
+                        <a href="{{ url_for('posts.detail', post_id=p.id) }}"><strong>{{ p.title }}</strong></a>
+                        <span class="muted">by {{ p.author.display_name or p.author.username }} &middot; {{ p.created_at.strftime('%b %d, %Y') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">No published blogs yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="admin-panel" style="margin-top: 1.5rem;">
+    <h2>Recent Audit Log</h2>
+    {% if audit_logs %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Action</th><th>Target</th><th>Details</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in audit_logs %}
+                        <tr>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.target_type }} #{{ log.target_id or '-' }}</td>
+                            <td>{{ log.details or '-' }}</td>
+                            <td>{{ log.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No administrative actions recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

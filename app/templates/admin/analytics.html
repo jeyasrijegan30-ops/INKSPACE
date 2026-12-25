@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Analytics — INKSPACE Admin{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Platform Analytics</h1>
+
+<div class="admin-two-col">
+    <div class="admin-panel">
+        <h2>Most Viewed Blogs</h2>
+        <ul class="admin-simple-list">
+            {% for p in most_viewed %}
+                <li><a href="{{ url_for('posts.detail', post_id=p.id) }}">{{ p.title }}</a> <span class="muted">{{ p.views or 0 }} views</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="admin-panel">
+        <h2>Most Liked Blogs</h2>
+        <ul class="admin-simple-list">
+            {% for p in most_liked %}
+                <li><a href="{{ url_for('posts.detail', post_id=p.id) }}">{{ p.title }}</a> <span class="muted">{{ p.likes|length }} likes</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="admin-panel">
+        <h2>Most Active Authors</h2>
+        <ul class="admin-simple-list">
+            {% for user, count in active_authors %}
+                <li><a href="{{ url_for('auth.author_profile', username=user.username) }}">{{ user.display_name or user.username }}</a> <span class="muted">{{ count }} stories</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="admin-panel">
+        <h2>Category Distribution</h2>
+        <ul class="admin-simple-list">
+            {% for cat_name, count in category_dist %}
+                <li><strong>{{ cat_name }}</strong> <span class="muted">{{ count }} stories</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

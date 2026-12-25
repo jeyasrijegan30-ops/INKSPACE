@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h2 class="admin-sidebar-title" style="margin-bottom: 0;">Admin Panel</h2>
+            <div class="notif-dropdown" id="adminNotifDropdown">
+                <button type="button" class="notif-bell-btn" id="adminNotifBellBtn" aria-label="Admin Notifications" aria-expanded="false" onclick="document.getElementById('adminNotifDropdown').classList.toggle('open')">
+                    &#128276;
+                    <span class="notif-badge" {% if admin_unread_activities_count == 0 %}style="display: none;"{% endif %}>{{ admin_unread_activities_count }}</span>
+                </button>
+                <div class="notif-dropdown-menu">
+                    <div class="notif-dropdown-header">
+                        <strong>Admin Alerts</strong>
+                        <div style="display: flex; gap: 0.6rem; align-items: center;">
+                            {% if admin_unread_activities_count > 0 %}
+                                <form action="{{ url_for('admin.mark_all_activities_read') }}" method="POST" class="inline-form">
+                                    <button type="submit" class="btn-link-reply" style="margin-top: 0;">Mark all read</button>
+                                </form>
+                            {% endif %}
+                            <a href="{{ url_for('admin.activities') }}">View all</a>
+                        </div>
+                    </div>
+                    {% if recent_admin_activities %}
+                        {% for act in recent_admin_activities %}
+                            <a href="{{ url_for('admin.open_activity', activity_id=act.id) }}" class="notif-dropdown-item {% if not act.is_read %}unread{% endif %}">
+                                <span class="notif-msg">{{ act.message }}</span>
+                                <span class="notif-time">{{ act.created_at.strftime('%b %d') }}</span>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p class="notif-empty-mini">No admin alerts yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if current_admin %}
+            <p class="muted" style="margin-bottom: 0.85rem;">Signed in: <strong>{{ current_admin.username }}</strong></p>
+        {% endif %}
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin.overview') }}" class="admin-nav-link {% if request.endpoint == 'admin.overview' %}active{% endif %}">Overview</a>
+            <a href="{{ url_for('admin.users') }}" class="admin-nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}">Users</a>
+            <a href="{{ url_for('admin.posts') }}" class="admin-nav-link {% if request.endpoint == 'admin.posts' %}active{% endif %}">Blogs</a>
+            <a href="{{ url_for('admin.categories') }}" class="admin-nav-link {% if request.endpoint == 'admin.categories' %}active{% endif %}">Categories</a>
+            <a href="{{ url_for('admin.comments') }}" class="admin-nav-link {% if request.endpoint == 'admin.comments' %}active{% endif %}">Comments</a>
+            <a href="{{ url_for('admin.activities') }}" class="admin-nav-link {% if request.endpoint == 'admin.activities' %}active{% endif %}">Activities</a>
+            <a href="{{ url_for('admin.analytics') }}" class="admin-nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">Analytics</a>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-full" style="margin-top: 0.75rem; text-align: center;">&#8962; Return to User Website</a>
+            <form action="{{ url_for('admin.logout') }}" method="POST" style="margin-top: 0.5rem;">
+                <button type="submit" class="btn btn-outline btn-full">Admin Logout</button>
+            </form>
+        </nav>
+    </aside>
+
+    <div class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

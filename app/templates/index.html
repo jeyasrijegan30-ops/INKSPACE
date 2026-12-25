@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero editorial-hero">
+    <span class="hero-kicker">INKSPACE EDITORIAL</span>
+    <h1>Stories &amp; Ideas Worth Reading</h1>
+    <p>Every Thought Deserves a Story.</p>
+</section>
+
+{% if featured_post %}
+<section class="featured-story">
+    <div class="featured-story-body">
+        <span class="category-badge">Featured &middot; {{ featured_post.category }}</span>
+        <h2>
+            <a href="{{ url_for('posts.detail', post_id=featured_post.id) }}" class="post-card-title-link">{{ featured_post.title }}</a>
+        </h2>
+        <p class="featured-excerpt">
+            {{ featured_post.content[:220] }}{% if featured_post.content|length > 220 %}...{% endif %}
+        </p>
+        <div class="post-card-meta">
+            <span>By <a href="{{ url_for('auth.author_profile', username=featured_post.author.username) }}" class="author-link"><strong>{{ featured_post.author.display_name or featured_post.author.username }}</strong></a></span>
+            <span>{{ featured_post.reading_time }} min read &middot; {{ featured_post.views or 0 }} views</span>
+        </div>
+    </div>
+    {% if featured_post.image_url %}
+        <a href="{{ url_for('posts.detail', post_id=featured_post.id) }}" class="featured-story-image">
+            <img src="{{ featured_post.image_url }}" alt="{{ featured_post.title }}">
+        </a>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if trending_posts %}
+<section class="editorial-strip">
+    <h2 class="section-heading">Trending Now</h2>
+    <div class="trending-grid">
+        {% for tp in trending_posts %}
+            <a href="{{ url_for('posts.detail', post_id=tp.id) }}" class="trending-item">
+                <span class="trending-num">0{{ loop.index }}</span>
+                <div>
+                    <span class="trending-cat">{{ tp.category }}</span>
+                    <h3>{{ tp.title }}</h3>
+                    <span class="muted">{{ tp.author.display_name or tp.author.username }} &middot; {{ tp.views or 0 }} views</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="editorial-strip" id="categories">
+    <h2 class="section-heading">Explore Categories</h2>
+    <div class="category-pills">
+        <a href="{{ url_for('main.index') }}" class="category-pill {% if not selected_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+            <a href="{{ url_for('main.index', category=cat) }}" class="category-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="search-section">
+    <form action="{{ url_for('main.index') }}" method="GET" class="search-bar">
+        <input
+            type="text"
+            name="q"
+            value="{{ q or '' }}"
+            placeholder="Search by title, content, or author..."
+            aria-label="Search blogs"
+            class="search-input"
+        >
+        <select name="category" aria-label="Filter by category" class="search-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" aria-label="Sort blogs" class="search-select">
+            <option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest First</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+            <option value="most_liked" {% if sort == 'most_liked' %}selected{% endif %}>Most Liked</option>
+            <option value="most_viewed" {% if sort == 'most_viewed' %}selected{% endif %}>Most Viewed</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Apply</button>
+        {% if q or selected_category or sort != 'latest' %}
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="posts-section" id="latest">
+    {% if posts %}
+        <div class="posts-grid">
+            {% for post in posts %}
+                <article class="post-card">
+                    {% if post.image_url %}
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="post-card-image">
+                            <img src="{{ post.image_url }}" alt="{{ post.title }}">
+                        </a>
+                    {% endif %}
+                    <div class="post-card-body">
+                        <span class="category-badge">{{ post.category }}</span>
+                        <h2 class="post-card-title">
+                            <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="post-card-title-link">{{ post.title }}</a>
+                        </h2>
+                        <p class="post-card-preview">
+                            {{ post.content[:140] }}{% if post.content|length > 140 %}...{% endif %}
+                        </p>
+                        <div class="post-card-meta">
+                            <span class="author-inline">
+                                {% if post.author.avatar_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + post.author.avatar_filename) }}" alt="{{ post.author.username }}" class="comment-avatar-img">
+                                {% endif %}
+                                By <a href="{{ url_for('auth.author_profile', username=post.author.username) }}" class="author-link"><strong>{{ post.author.display_name or post.author.username }}</strong></a>
+                            </span>
+                            <span>{{ post.created_at.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="post-card-stats">
+                            <span>{{ post.reading_time }} min read</span>
+                            <span>&middot; {{ post.views or 0 }} views</span>
+                            <span>&middot; {{ post.likes|length }} likes</span>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if pagination and pagination.pages > 1 %}
+            <nav class="pagination" aria-label="Blog pagination">
+                {% if pagination.has_prev %}
+                    <a href="{{ url_for('main.index', page=pagination.prev_num, q=q, category=selected_category, sort=sort) }}" class="btn btn-outline">&larr; Previous</a>
+                {% else %}
+                    <span class="btn btn-outline btn-disabled">&larr; Previous</span>
+                {% endif %}
+
+                <span class="pagination-info">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+
+                {% if pagination.has_next %}
+                    <a href="{{ url_for('main.index', page=pagination.next_num, q=q, category=selected_category, sort=sort) }}" class="btn btn-outline">Next &rarr;</a>
+                {% else %}
+                    <span class="btn btn-outline btn-disabled">Next &rarr;</span>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            {% if q or selected_category %}
+                <p>No stories matched your search or category filter.</p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-outline">View all stories</a>
+            {% else %}
+                <p>No stories published yet.</p>
+                {% if current_user %}
+                    <a href="{{ url_for('posts.create') }}" class="btn btn-primary">Write the first story</a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Join to start writing</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+{% if popular_authors %}
+<section class="editorial-strip" style="margin-bottom: 3.5rem;">
+    <div class="strip-header">
+        <h2 class="section-heading">Popular Authors</h2>
+        <a href="{{ url_for('auth.explore_authors') }}" class="author-link">Explore all &rarr;</a>
+    </div>
+    <div class="authors-mini-grid">
+        {% for author, fc in popular_authors %}
+            <a href="{{ url_for('auth.author_profile', username=author.username) }}" class="author-mini-card">
+                {% if author.avatar_filename %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + author.avatar_filename) }}" alt="{{ author.username }}" class="profile-avatar-img" style="width: 44px; height: 44px;">
+                {% else %}
+                    <div class="profile-avatar" style="width: 44px; height: 44px; font-size: 1.1rem;">{{ (author.display_name or author.username)[0]|upper }}</div>
+                {% endif %}
+                <div>
+                    <strong>{{ author.display_name or author.username }}</strong>
+                    <span class="muted" style="display: block;">{{ fc }} {{ 'follower' if fc == 1 else 'followers' }}</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if recommended_posts %}
+<section class="editorial-band-beige">
+    <h2 class="section-heading">Recommended Stories</h2>
+    <div class="posts-grid">
+        {% for rp in recommended_posts %}
+            <article class="post-card">
+                <div class="post-card-body">
+                    <span class="category-badge">{{ rp.category }}</span>
+                    <h3 class="post-card-title">
+                        <a href="{{ url_for('posts.detail', post_id=rp.id) }}" class="post-card-title-link">{{ rp.title }}</a>
+                    </h3>
+                    <div class="post-card-meta">
+                        <span>{{ rp.author.display_name or rp.author.username }}</span>
+                        <span>{{ rp.likes|length }} likes &middot; {{ rp.reading_time }} min read</span>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

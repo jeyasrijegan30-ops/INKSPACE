@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <div>
+        <h1>Writer Dashboard</h1>
+        <p class="auth-subtitle">Manage your published stories, drafts, and saved reading list.</p>
+    </div>
+    <a href="{{ url_for('posts.create') }}" class="btn btn-primary">Write a Story</a>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ published_posts|length }}</span>
+        <span class="stat-label">Published</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ draft_posts|length }}</span>
+        <span class="stat-label">Drafts</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ total_views }}</span>
+        <span class="stat-label">Total Views</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ total_likes }}</span>
+        <span class="stat-label">Total Likes</span>
+    </div>
+    <a href="{{ url_for('auth.author_followers', username=current_user.username) }}" class="stat-card" style="text-decoration: none;">
+        <span class="stat-value">{{ followers_count }}</span>
+        <span class="stat-label">Followers</span>
+    </a>
+    <a href="{{ url_for('auth.author_following', username=current_user.username) }}" class="stat-card" style="text-decoration: none;">
+        <span class="stat-value">{{ following_count }}</span>
+        <span class="stat-label">Following</span>
+    </a>
+</section>
+
+<div class="settings-tabs" role="tablist">
+    <a href="{{ url_for('posts.dashboard', tab='overview') }}" class="settings-tab {% if active_tab == 'overview' %}active{% endif %}">My Blogs ({{ published_posts|length + draft_posts|length + pending_posts|length + rejected_posts|length }})</a>
+    <a href="{{ url_for('posts.dashboard', tab='published') }}" class="settings-tab {% if active_tab == 'published' %}active{% endif %}">Published ({{ published_posts|length }})</a>
+    <a href="{{ url_for('posts.dashboard', tab='pending') }}" class="settings-tab {% if active_tab == 'pending' %}active{% endif %}">Pending ({{ pending_posts|length }})</a>
+    <a href="{{ url_for('posts.dashboard', tab='rejected') }}" class="settings-tab {% if active_tab == 'rejected' %}active{% endif %}">Rejected ({{ rejected_posts|length }})</a>
+    <a href="{{ url_for('posts.dashboard', tab='drafts') }}" class="settings-tab {% if active_tab == 'drafts' %}active{% endif %}">Drafts ({{ draft_posts|length }})</a>
+    <a href="{{ url_for('posts.dashboard', tab='saved') }}" class="settings-tab {% if active_tab == 'saved' %}active{% endif %}">Saved ({{ saved_posts|length }})</a>
+</div>
+
+<section class="dashboard-list">
+    {% if active_tab == 'overview' %}
+        {% set list_posts = published_posts + pending_posts + rejected_posts + draft_posts %}
+    {% elif active_tab == 'published' %}
+        {% set list_posts = published_posts %}
+    {% elif active_tab == 'pending' %}
+        {% set list_posts = pending_posts %}
+    {% elif active_tab == 'rejected' %}
+        {% set list_posts = rejected_posts %}
+    {% elif active_tab == 'drafts' %}
+        {% set list_posts = draft_posts %}
+    {% else %}
+        {% set list_posts = saved_posts %}
+    {% endif %}
+
+    {% if list_posts %}
+        <div class="profile-posts-list">
+            {% for post in list_posts %}
+                <div class="profile-post-item">
+                    <div class="profile-post-main">
+                        <div class="dashboard-badges">
+                            <span class="category-badge">{{ post.category }}</span>
+                            {% if post.status == 'draft' %}
+                                <span class="status-badge status-draft">Draft</span>
+                            {% elif post.status == 'pending' %}
+                                <span class="status-badge status-draft">Pending Review</span>
+                            {% elif post.status == 'rejected' %}
+                                <span class="status-badge" style="background: #fee2e2; color: #991b1b;">Rejected</span>
+                            {% else %}
+                                <span class="status-badge status-published">Published</span>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="profile-post-title">{{ post.title }}</a>
+                        {% if post.status == 'rejected' and post.rejection_reason %}
+                            <p class="muted" style="color: #991b1b;">Reason: {{ post.rejection_reason }}</p>
+                        {% endif %}
+                        <p class="profile-post-meta">
+                            {{ post.created_at.strftime('%b %d, %Y') }}
+                            &middot; {{ post.views or 0 }} views
+                            &middot; {{ post.likes|length }} likes
+                            &middot; {{ post.comments|length }} comments
+                        </p>
+                    </div>
+                    <div class="profile-post-actions">
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="btn btn-outline">View</a>
+                        {% if active_tab != 'saved' %}
+                            <a href="{{ url_for('posts.edit', post_id=post.id) }}" class="btn btn-outline">Edit</a>
+                            <form action="{{ url_for('posts.delete', post_id=post.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this story?');">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No stories in this section yet.</p>
+            <a href="{{ url_for('posts.create') }}" class="btn btn-primary">Write a Story</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

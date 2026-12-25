@@ -1,0 +1,64 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Blog Management — INKSPACE Admin{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Blog Management</h1>
+
+<form action="{{ url_for('admin.posts') }}" method="GET" class="search-bar" style="margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search title or author..." class="search-input">
+    <select name="category" class="search-select">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+            <option value="{{ c.name }}" {% if selected_category == c.name %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="status" class="search-select">
+        <option value="all" {% if status == 'all' %}selected{% endif %}>All Status</option>
+        <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending Review</option>
+        <option value="published" {% if status == 'published' %}selected{% endif %}>Published</option>
+        <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Rejected</option>
+        <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+{% if posts %}
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Views</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for p in posts %}
+                    <tr>
+                        <td><a href="{{ url_for('posts.detail', post_id=p.id) }}">{{ p.title }}</a></td>
+                        <td>{{ p.author.display_name or p.author.username }}</td>
+                        <td>{{ p.category }}</td>
+                        <td>{{ p.status|capitalize }}</td>
+                        <td>{{ p.views or 0 }}</td>
+                        <td class="admin-actions-cell">
+                            {% if p.status != 'published' %}
+                                <form action="{{ url_for('admin.approve_post', post_id=p.id) }}" method="POST" class="inline-form">
+                                    <button type="submit" class="btn btn-primary">Approve</button>
+                                </form>
+                            {% endif %}
+                            {% if p.status == 'pending' %}
+                                <form action="{{ url_for('admin.reject_post', post_id=p.id) }}" method="POST" class="inline-form">
+                                    <input type="text" name="reason" placeholder="Reason" class="inline-input">
+                                    <button type="submit" class="btn btn-outline">Reject</button>
+                                </form>
+                            {% endif %}
+                            <form action="{{ url_for('admin.delete_post', post_id=p.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this blog post?');">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state"><p>No blogs match your filters.</p></div>
+{% endif %}
+{% endblock %}

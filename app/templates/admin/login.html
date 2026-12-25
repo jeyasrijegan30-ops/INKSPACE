@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <span class="hero-kicker">ADMINISTRATION</span>
+        <h1>Admin Sign In</h1>
+        <p class="auth-subtitle">Authorized INKSPACE administrators only.</p>
+
+        <form action="{{ url_for('admin.login') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email">Admin Email or Username</label>
+                <input type="text" id="email" name="email" value="{{ email or '' }}" required placeholder="jeyasrij">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter admin password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Sign In to Admin Panel</button>
+        </form>
+
+        <p class="auth-footer">
+            Regular writer? <a href="{{ url_for('auth.login') }}">User Login</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

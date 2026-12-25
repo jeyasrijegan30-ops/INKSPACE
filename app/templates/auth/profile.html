@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} — Profile | INKSPACE{% endblock %}
+
+{% block content %}
+{% if user.cover_filename %}
+    <div class="profile-banner">
+        <img src="{{ url_for('static', filename='uploads/profile_covers/' + user.cover_filename) }}" alt="{{ user.display_name or user.username }} banner">
+    </div>
+{% endif %}
+
+<section class="profile-header">
+    <div class="profile-info">
+        {% if user.avatar_filename %}
+            <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar_filename) }}" alt="{{ user.username }}" class="profile-avatar-img">
+        {% else %}
+            <div class="profile-avatar">{{ (user.display_name or user.username)[0]|upper }}</div>
+        {% endif %}
+        <div>
+            <h1>{{ user.display_name or user.username }}</h1>
+            <p class="profile-email">@{{ user.username }} &middot; {{ user.email }}</p>
+            {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+            {% endif %}
+            {% if user.website_url %}
+                <p class="profile-website"><a href="{{ user.website_url }}" target="_blank" rel="noopener noreferrer">{{ user.website_url }}</a></p>
+            {% endif %}
+            <p class="profile-stats">
+                {{ posts|length }} published {{ 'story' if posts|length == 1 else 'stories' }}
+                &middot; <a href="{{ url_for('auth.author_followers', username=user.username) }}" class="author-link">{{ followers_count }} followers</a>
+                &middot; <a href="{{ url_for('auth.author_following', username=user.username) }}" class="author-link">{{ following_count }} following</a>
+            </p>
+        </div>
+    </div>
+    <div class="profile-actions">
+        <a href="{{ url_for('auth.settings', tab='profile') }}" class="btn btn-outline">Edit Profile</a>
+        <a href="{{ url_for('posts.create') }}" class="btn btn-primary">Write a Story</a>
+    </div>
+</section>
+
+<section class="profile-posts">
+    <h2 class="section-heading">Your Published Stories</h2>
+
+    {% if posts %}
+        <div class="profile-posts-list">
+            {% for post in posts %}
+                <div class="profile-post-item">
+                    <div class="profile-post-main">
+                        <span class="category-badge">{{ post.category }}</span>
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="profile-post-title">
+                            {{ post.title }}
+                        </a>
+                        <p class="profile-post-meta">
+                            Published {{ post.created_at.strftime('%b %d, %Y') }}
+                            &middot; {{ post.comments|length }} {{ 'comment' if post.comments|length == 1 else 'comments' }}
+                        </p>
+                    </div>
+                    <div class="profile-post-actions">
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="btn btn-outline">View</a>
+                        <a href="{{ url_for('posts.edit', post_id=post.id) }}" class="btn btn-outline">Edit</a>
+                        <form action="{{ url_for('posts.delete', post_id=post.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this story?');">
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>You haven't published any stories yet.</p>
+            <a href="{{ url_for('posts.create') }}" class="btn btn-primary">Write your first story</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

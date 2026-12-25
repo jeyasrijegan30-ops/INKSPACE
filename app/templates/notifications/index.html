@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="notifications-wrapper">
+    <div class="notifications-header">
+        <div>
+            <h1>Notifications</h1>
+            <p class="auth-subtitle">Stay updated on likes, comments, replies, and authors you follow.</p>
+        </div>
+        <div class="notifications-bulk-actions">
+            {% if notifications %}
+                <form action="{{ url_for('notifications.mark_all_read') }}" method="POST" class="inline-form js-mark-all-read-form">
+                    <button type="submit" class="btn btn-outline">Mark All Read</button>
+                </form>
+                <form action="{{ url_for('notifications.clear_all') }}" method="POST" class="inline-form" onsubmit="return confirm('Clear all notifications?');">
+                    <button type="submit" class="btn btn-danger">Clear All</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if notifications %}
+        <div class="notifications-list">
+            {% for notif in notifications %}
+                <div class="notification-item {% if not notif.is_read %}unread{% endif %}" data-notif-id="{{ notif.id }}">
+                    <div class="notification-main">
+                        <a href="{{ url_for('notifications.open_notification', notif_id=notif.id) }}" class="notification-link">
+                            {{ notif.message }}
+                        </a>
+                        <div class="notification-meta">
+                            <span>By <strong>{{ notif.actor.display_name or notif.actor.username }}</strong></span>
+                            <span>&middot; {{ notif.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                            {% if notif.post %}
+                                <span>&middot; {{ notif.post.title }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="notification-actions">
+                        {% if not notif.is_read %}
+                            <form action="{{ url_for('notifications.mark_read', notif_id=notif.id) }}" method="POST" class="inline-form js-mark-read-form">
+                                <button type="submit" class="btn btn-outline">Mark Read</button>
+                            </form>
+                        {% endif %}
+                        <form action="{{ url_for('notifications.delete_notification', notif_id=notif.id) }}" method="POST" class="inline-form js-delete-notif-form">
+                            <button type="submit" class="btn-link-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>You're all caught up! No notifications yet.</p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">Explore Stories</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

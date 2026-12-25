@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ post.title }} — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="form-wrapper">
+    <div class="form-card">
+        <h1>Edit Story</h1>
+        <p class="auth-subtitle">Update your story, save as draft, or publish.</p>
+
+        <form action="{{ url_for('posts.edit', post_id=post.id) }}" method="POST" enctype="multipart/form-data" class="auth-form" id="blogEditorForm">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" value="{{ title if title is defined else post.title }}" required maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                {% set selected_cat = category if category is defined else post.category %}
+                <select id="category" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_cat == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cover_image">Upload New Cover Image (optional, max 5 MB)</label>
+                <input type="file" id="cover_image" name="cover_image" accept="image/png,image/jpeg,image/webp,image/gif" class="js-cover-input">
+                <div class="cover-preview-box js-cover-preview-box" {% if not post.image_url %}style="display: none;"{% endif %}>
+                    <img src="{{ post.image_url or '' }}" alt="Cover preview" class="js-cover-preview-img">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image_url">Or Cover Image URL (optional)</label>
+                <input type="url" id="image_url" name="image_url" value="{{ image_url if image_url is defined else '' }}" placeholder="https://example.com/image.jpg">
+                {% if post.image_url %}
+                    <label class="checkbox-inline"><input type="checkbox" name="remove_cover" value="1"> Remove current cover image</label>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="content">Content</label>
+                <div class="inline-image-toolbar">
+                    <input type="file" id="inlineImageInput" accept="image/png,image/jpeg,image/webp,image/gif" class="js-inline-image-input" style="display: none;">
+                    <button type="button" class="btn btn-outline js-insert-inline-btn" data-upload-url="{{ url_for('posts.upload_inline_image') }}">Insert Inline Image</button>
+                    <span class="muted js-inline-status"></span>
+                </div>
+                <textarea id="content" name="content" rows="12" required>{{ content if content is defined else post.content }}</textarea>
+            </div>
+
+            <div class="editor-preview-panel js-editor-preview" style="display: none;">
+                <span class="category-badge js-preview-category"></span>
+                <h2 class="js-preview-title"></h2>
+                <div class="post-detail-content js-preview-content"></div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="btn btn-outline">Cancel</a>
+                <button type="button" class="btn btn-outline js-toggle-preview-btn">Preview</button>
+                <button type="submit" name="action" value="draft" class="btn btn-outline">Save as Draft</button>
+                {% if current_user and current_user.is_admin %}
+                    <button type="submit" name="action" value="publish" class="btn btn-primary">Publish</button>
+                {% else %}
+                    <button type="submit" name="action" value="submit" class="btn btn-primary">Submit for Review</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

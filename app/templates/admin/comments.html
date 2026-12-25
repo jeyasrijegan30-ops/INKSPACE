@@ -1,0 +1,39 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Comment Management — INKSPACE Admin{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Comment Management</h1>
+
+<form action="{{ url_for('admin.comments') }}" method="GET" class="search-bar" style="margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search comment text or author..." class="search-input">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if comments %}
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Author</th><th>Comment</th><th>Post</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for c in comments %}
+                    <tr>
+                        <td>{{ c.author.display_name or c.author.username }}</td>
+                        <td>{{ c.content[:100] }}{% if c.content|length > 100 %}...{% endif %}</td>
+                        <td><a href="{{ url_for('posts.detail', post_id=c.post_id) }}">{{ c.post.title }}</a></td>
+                        <td>{{ c.created_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            <form action="{{ url_for('admin.delete_comment', comment_id=c.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this comment?');">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state"><p>No comments found.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author.display_name or author.username }} — Author | INKSPACE{% endblock %}
+
+{% block content %}
+{% if author.cover_filename %}
+    <div class="profile-banner">
+        <img src="{{ url_for('static', filename='uploads/profile_covers/' + author.cover_filename) }}" alt="{{ author.display_name or author.username }} banner">
+    </div>
+{% endif %}
+
+<section class="profile-header">
+    <div class="profile-info">
+        {% if author.avatar_filename %}
+            <img src="{{ url_for('static', filename='uploads/avatars/' + author.avatar_filename) }}" alt="{{ author.username }}" class="profile-avatar-img">
+        {% else %}
+            <div class="profile-avatar">{{ (author.display_name or author.username)[0]|upper }}</div>
+        {% endif %}
+        <div>
+            <h1>{{ author.display_name or author.username }}</h1>
+            <p class="profile-email">@{{ author.username }}</p>
+            {% if author.bio %}
+                <p class="profile-bio">{{ author.bio }}</p>
+            {% endif %}
+            {% if author.website_url %}
+                <p class="profile-website"><a href="{{ author.website_url }}" target="_blank" rel="noopener noreferrer">{{ author.website_url }}</a></p>
+            {% endif %}
+            <p class="profile-stats">
+                {{ posts|length }} published {{ 'story' if posts|length == 1 else 'stories' }}
+                &middot; {{ total_views }} total views
+                &middot; {{ total_likes }} total likes
+                &middot; <a href="{{ url_for('auth.author_followers', username=author.username) }}" class="author-link">{{ followers_count }} followers</a>
+                &middot; <a href="{{ url_for('auth.author_following', username=author.username) }}" class="author-link">{{ following_count }} following</a>
+            </p>
+        </div>
+    </div>
+    {% if current_user and current_user.id == author.id %}
+        <a href="{{ url_for('auth.settings', tab='profile', edit='1') }}" class="btn btn-outline">Edit Profile</a>
+    {% elif current_user and current_user.id != author.id %}
+        <form action="{{ url_for('auth.toggle_follow', username=author.username) }}" method="POST">
+            <button type="submit" class="btn {{ 'btn-outline' if is_following else 'btn-primary' }}">
+                {{ 'Following' if is_following else 'Follow' }}
+            </button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="profile-posts">
+    <h2 class="section-heading">Stories by {{ author.display_name or author.username }}</h2>
+
+    {% if posts %}
+        <div class="posts-grid">
+            {% for post in posts %}
+                <article class="post-card">
+                    <div class="post-card-body">
+                        <span class="category-badge">{{ post.category }}</span>
+                        <h2 class="post-card-title">
+                            <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="post-card-title-link">{{ post.title }}</a>
+                        </h2>
+                        <p class="post-card-preview">
+                            {{ post.content[:140] }}{% if post.content|length > 140 %}...{% endif %}
+                        </p>
+                        <div class="post-card-meta">
+                            <span>{{ post.created_at.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No published stories yet.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

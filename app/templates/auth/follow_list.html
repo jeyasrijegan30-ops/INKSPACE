@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author.display_name or author.username }} — {{ list_type }} | INKSPACE{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>{{ list_type }}</h1>
+    <p>{{ author.display_name or author.username }} (@{{ author.username }})</p>
+    <p style="margin-top: 0.75rem;">
+        <a href="{{ url_for('auth.author_profile', username=author.username) }}" class="btn btn-outline">&larr; Back to Profile</a>
+    </p>
+</section>
+
+<section class="posts-section">
+    {% if users %}
+        <div class="posts-grid">
+            {% for u in users %}
+                <div class="post-card">
+                    <div class="post-card-body">
+                        <div class="author-inline" style="margin-bottom: 0.35rem;">
+                            {% if u.avatar_filename %}
+                                <img src="{{ url_for('static', filename='uploads/avatars/' + u.avatar_filename) }}" alt="{{ u.username }}" class="comment-avatar-img">
+                            {% endif %}
+                            <h2 class="post-card-title" style="margin-bottom: 0;">
+                                <a href="{{ url_for('auth.author_profile', username=u.username) }}" class="post-card-title-link">{{ u.display_name or u.username }}</a>
+                            </h2>
+                        </div>
+                        <p class="muted">@{{ u.username }}</p>
+                        {% if u.bio %}
+                            <p class="post-card-preview" style="margin-top: 0.5rem;">{{ u.bio }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No {{ list_type|lower }} yet.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

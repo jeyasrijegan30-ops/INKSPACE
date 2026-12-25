@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Blogs — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Saved Blogs</h1>
+    <p>Stories you've bookmarked to read or revisit.</p>
+</section>
+
+<section class="posts-section">
+    {% if posts %}
+        <div class="posts-grid">
+            {% for post in posts %}
+                <article class="post-card">
+                    {% if post.image_url %}
+                        <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="post-card-image">
+                            <img src="{{ post.image_url }}" alt="{{ post.title }}">
+                        </a>
+                    {% endif %}
+                    <div class="post-card-body">
+                        <span class="category-badge">{{ post.category }}</span>
+                        <h2 class="post-card-title">
+                            <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="post-card-title-link">{{ post.title }}</a>
+                        </h2>
+                        <p class="post-card-preview">
+                            {{ post.content[:140] }}{% if post.content|length > 140 %}...{% endif %}
+                        </p>
+                        <div class="post-card-meta">
+                            <span>By <a href="{{ url_for('auth.author_profile', username=post.author.username) }}" class="author-link"><strong>{{ post.author.display_name or post.author.username }}</strong></a></span>
+                            <span>{{ post.created_at.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>You haven't saved any stories yet.</p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">Explore Stories</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

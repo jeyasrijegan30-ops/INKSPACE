@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Authors — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Explore Authors</h1>
+    <p>Discover writers, researchers, and storytellers on INKSPACE.</p>
+</section>
+
+<section class="search-section">
+    <form action="{{ url_for('auth.explore_authors') }}" method="GET" class="search-bar">
+        <input type="text" name="q" value="{{ q or '' }}" placeholder="Search authors by name, username, or bio..." class="search-input">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if q %}
+            <a href="{{ url_for('auth.explore_authors') }}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="posts-section">
+    {% if authors %}
+        <div class="posts-grid">
+            {% for author, follower_count in authors %}
+                <div class="post-card">
+                    <div class="post-card-body">
+                        <h2 class="post-card-title">
+                            <a href="{{ url_for('auth.author_profile', username=author.username) }}" class="post-card-title-link">
+                                {{ author.display_name or author.username }}
+                            </a>
+                        </h2>
+                        <p class="muted">@{{ author.username }}</p>
+                        <p class="post-card-preview" style="margin-top: 0.5rem;">
+                            {{ author.bio or 'Writer on INKSPACE.' }}
+                        </p>
+                        <div class="post-card-meta">
+                            <span>{{ follower_count }} {{ 'follower' if follower_count == 1 else 'followers' }}</span>
+                            <a href="{{ url_for('auth.author_profile', username=author.username) }}" class="author-link">View Profile &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No authors matched your search.</p>
+            <a href="{{ url_for('auth.explore_authors') }}" class="btn btn-outline">View all authors</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Category Management — INKSPACE Admin{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Category Management</h1>
+
+<form action="{{ url_for('admin.add_category') }}" method="POST" class="search-bar" style="margin-bottom: 1.5rem;">
+    <input type="text" name="name" required maxlength="80" placeholder="New category name..." class="search-input">
+    <button type="submit" class="btn btn-primary">Add Category</button>
+</form>
+
+{% if categories %}
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Category Name</th><th>Blogs</th><th>Rename</th><th>Delete</th></tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                    <tr>
+                        <td><strong>{{ cat.name }}</strong></td>
+                        <td>{{ counts.get(cat.id, 0) }}</td>
+                        <td>
+                            <form action="{{ url_for('admin.edit_category', cat_id=cat.id) }}" method="POST" class="inline-form">
+                                <input type="text" name="name" value="{{ cat.name }}" required maxlength="80" class="inline-input">
+                                <button type="submit" class="btn btn-outline">Rename</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('admin.delete_category', cat_id=cat.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete category {{ cat.name }}?');">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state"><p>No categories found.</p></div>
+{% endif %}
+{% endblock %}

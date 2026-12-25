@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — INKSPACE{% endblock %}
+
+{% block content %}
+<section class="settings-wrapper">
+    <div class="settings-header">
+        <h1>Settings</h1>
+        <p class="auth-subtitle">Personalize your INKSPACE profile, reading experience, and account.</p>
+    </div>
+
+    <div class="settings-tabs" role="tablist">
+        <a href="{{ url_for('auth.settings', tab='profile') }}" class="settings-tab {% if active_tab == 'profile' %}active{% endif %}">Profile</a>
+        <a href="{{ url_for('auth.settings', tab='appearance') }}" class="settings-tab {% if active_tab == 'appearance' %}active{% endif %}">Appearance</a>
+        <a href="{{ url_for('auth.settings', tab='account') }}" class="settings-tab {% if active_tab == 'account' %}active{% endif %}">Account</a>
+    </div>
+
+    <div class="settings-card">
+        {% if active_tab == 'profile' %}
+            {% if edit_mode %}
+                <form action="{{ url_for('auth.update_profile_settings') }}" method="POST" enctype="multipart/form-data" class="auth-form">
+                    <div class="form-group">
+                        <label for="avatar">Profile Picture</label>
+                        <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif" class="js-cover-input">
+                        <div class="cover-preview-box js-cover-preview-box" {% if not user.avatar_filename %}style="display: none;"{% endif %}>
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar_filename) if user.avatar_filename else '' }}" alt="Avatar preview" class="js-cover-preview-img">
+                        </div>
+                        {% if user.avatar_filename %}
+                            <label class="checkbox-inline"><input type="checkbox" name="remove_avatar" value="1"> Remove current profile picture</label>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cover_image">Profile Cover / Banner Image</label>
+                        <input type="file" id="cover_image" name="cover_image" accept="image/png,image/jpeg,image/webp,image/gif" class="js-cover-input">
+                        <div class="cover-preview-box js-cover-preview-box" {% if not user.cover_filename %}style="display: none;"{% endif %}>
+                            <img src="{{ url_for('static', filename='uploads/profile_covers/' + user.cover_filename) if user.cover_filename else '' }}" alt="Cover preview" class="js-cover-preview-img">
+                        </div>
+                        {% if user.cover_filename %}
+                            <label class="checkbox-inline"><input type="checkbox" name="remove_cover" value="1"> Remove current cover banner</label>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_name">Display Name</label>
+                        <input type="text" id="display_name" name="display_name" value="{{ user.display_name or '' }}" maxlength="100" placeholder="How your name appears on stories">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" value="{{ user.username }}" required minlength="2" maxlength="80">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="{{ user.email }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio">Bio / About Me</label>
+                        <textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Tell readers a little about yourself...">{{ user.bio or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="website_url">Website URL (optional)</label>
+                        <input type="url" id="website_url" name="website_url" value="{{ user.website_url or '' }}" placeholder="https://yourwebsite.com">
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('auth.settings', tab='profile') }}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="settings-readonly">
+                    <div class="readonly-row">
+                        <span class="readonly-label">Display Name</span>
+                        <span class="readonly-value">{{ user.display_name or 'Not set' }}</span>
+                    </div>
+                    <div class="readonly-row">
+                        <span class="readonly-label">Username</span>
+                        <span class="readonly-value">@{{ user.username }}</span>
+                    </div>
+                    <div class="readonly-row">
+                        <span class="readonly-label">Email</span>
+                        <span class="readonly-value">{{ user.email }}</span>
+                    </div>
+                    <div class="readonly-row">
+                        <span class="readonly-label">Bio</span>
+                        <span class="readonly-value">{{ user.bio or 'No bio added yet.' }}</span>
+                    </div>
+                    <div class="readonly-row">
+                        <span class="readonly-label">Website</span>
+                        <span class="readonly-value">
+                            {% if user.website_url %}
+                                <a href="{{ user.website_url }}" target="_blank" rel="noopener noreferrer">{{ user.website_url }}</a>
+                            {% else %}
+                                Not set
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="form-actions">
+                        <a href="{{ url_for('auth.profile') }}" class="btn btn-outline">My Profile</a>
+                        <a href="{{ url_for('auth.settings', tab='profile', edit='1') }}" class="btn btn-primary">Edit Profile</a>
+                    </div>
+                </div>
+            {% endif %}
+
+        {% elif active_tab == 'appearance' %}
+            <form action="{{ url_for('auth.update_appearance_settings') }}" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="theme_preference">Theme</label>
+                    <select id="theme_preference" name="theme_preference">
+                        <option value="light" {% if user.theme_preference == 'light' %}selected{% endif %}>Light</option>
+                        <option value="dark" {% if user.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
+                        <option value="system" {% if user.theme_preference == 'system' %}selected{% endif %}>System Default</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accent_color">Accent Color</label>
+                    <select id="accent_color" name="accent_color">
+                        <option value="terracotta" {% if user.accent_color == 'terracotta' %}selected{% endif %}>Terracotta</option>
+                        <option value="forest" {% if user.accent_color == 'forest' %}selected{% endif %}>Forest Green</option>
+                        <option value="navy" {% if user.accent_color == 'navy' %}selected{% endif %}>Deep Navy</option>
+                        <option value="plum" {% if user.accent_color == 'plum' %}selected{% endif %}>Editorial Plum</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="font_size">Font Size</label>
+                    <select id="font_size" name="font_size">
+                        <option value="small" {% if user.font_size == 'small' %}selected{% endif %}>Small</option>
+                        <option value="medium" {% if user.font_size == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="large" {% if user.font_size == 'large' %}selected{% endif %}>Large</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reading_layout">Reading Layout</label>
+                    <select id="reading_layout" name="reading_layout">
+                        <option value="comfortable" {% if user.reading_layout == 'comfortable' %}selected{% endif %}>Comfortable</option>
+                        <option value="compact" {% if user.reading_layout == 'compact' %}selected{% endif %}>Compact</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Appearance</button>
+                </div>
+            </form>
+
+        {% elif active_tab == 'account' %}
+            <div class="account-meta">
+                <p><strong>Account Created:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+
+            <form action="{{ url_for('auth.change_password') }}" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <input type="password" id="current_password" name="current_password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <input type="password" id="new_password" name="new_password" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </div>
+            </form>
+
+            <div class="account-logout">
+                <form action="{{ url_for('auth.logout') }}" method="POST">
+                    <button type="submit" class="btn btn-outline">Log Out of INKSPACE</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
