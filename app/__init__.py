@@ -1,3 +1,4 @@
+import os
 from flask import Flask, g, session
 from config import Config
 from app.extensions import db
@@ -125,6 +126,8 @@ def create_app(config_class=Config):
         _ensure_user_columns()
         _seed_default_categories()
 
+    register_cli_commands(app)
+
     return app
 
 
@@ -186,3 +189,38 @@ def _seed_default_categories():
         for name in CATEGORIES:
             db.session.add(Category(name=name))
         db.session.commit()
+
+
+def register_cli_commands(app):
+    """Register secure CLI commands for one-time admin provisioning."""
+    import click
+    from app.models.user import User
+
+    @app.cli.command("create-admin")
+    def create_admin_command():
+        """Create or promote the initial admin account using environment variables."""
+        username = os.environ.get("ADMIN_USERNAME", "").strip()
+        email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+        password = os.environ.get("ADMIN_PASSWORD", "")
+
+        if not username or not email or not password:
+            click.echo(
+                "Error: Set ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD environment variables."
+            )
+            raise SystemExit(1)
+
+        user = User.query.filter(
+            db.or_(User.email == email, User.username == username)
+        ).first()
+        if user is None:
+            user = User(username=username, email=email, is_admin=True, is_active=True)
+            user.set_password(password)
+            db.session.add(user)
+            db.session.commit()
+            click.echo(f"Created admin account: {user.username}")
+        else:
+            user.is_admin = True
+            user.is_active = True
+            user.set_password(password)
+            db.session.commit()
+            click.echo(f"Updated existing account to admin: {user.username}")
